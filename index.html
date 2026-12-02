@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- displays site properly based on user's device -->
+
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/images/favicon-32x32.png">
+  
+  <title>Frontend Mentor | Conference ticket generator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inconsolata:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Feel free to remove these styles or customise in your own stylesheet 👍 -->
+  <style>
+    .attribution { font-size: 0.6875rem; text-align: center; }
+    .attribution a { color: hsl(228, 45%, 44%); }
+  </style>
+</head>
+<body>
+
+  <div class="logo"><span><img src="./assets/images/logo-mark.svg" alt=""></span> Coding Conf</div>
+
+  <main id="form-view" class="container">
+    <h1>Your Journey to Coding Conf 2027 Starts Here!</h1>
+    <p class="subtitle">Secure your spot at next year's biggest coding conference.</p>
+
+    <form id="ticket-form">
+      <div>
+        <label>Upload Avatar</label>
+        <div class="upload-box" onclick="avatar.click()">
+          <img id="preview" src="./assets/images/icon-upload.svg" alt="">
+          <p>Drag and drop or click to upload</p>
+        </div>
+        <input type="file" id="avatar" accept="image/png, image/jpeg" hidden required>
+        <span class="hint"><img src="./assets/images/icon-info.svg" alt="">Upload your photo (JPG or PNG, max size: 500KB).</span>
+      </div>
+
+      <div>
+        <label for="name">Full Name</label>
+        <input type="text" id="name" placeholder="Jonatan Kristof" pattern="[^0-9]+" title="Letters only (no numbers)" required>
+      </div>
+
+      <div>
+        <label for="email">Email Address</label>
+        <input type="email" id="email" placeholder="example@email.com" required>
+      </div>
+
+      <div>
+        <label for="github">Github Username</label>
+        <input type="text" id="github" placeholder="@yourusername" required>
+      </div>
+
+      <button type="submit">Generate My Ticket</button>
+    </form>
+  </main>
+
+
+  <section id="ticket-view" class="container hidden">
+    <h1>Congrats, <span id="out-name-title" class="gradient-name"></span>! Your ticket is ready.</h1>
+    <p class="subtitle">We've emailed your ticket to <span id="out-email" class="highlight-email"></span> and will send updates in the run up to the event.</p>
+
+    <div class="ticket">
+      <div class="ticket-main">
+        <div class="ticket-header">
+          <h2><span><img src="./assets/images/logo-mark.svg" alt=""></span> Coding Conf</h2>
+          <p>Jan 31, 2027 / Austin, TX</p>
+        </div>
+        <div class="ticket-user">
+          <img id="out-avatar" src="" alt="User Avatar">
+          <div>
+            <h3 id="out-name"></h3>
+            <p id="out-github"><img src="./assets/images/icon-github.svg" alt=""><span></span></p>
+          </div>
+        </div>
+      </div>
+      <div class="ticket-stub">
+        <span id="out-id"></span>
+      </div>
+    </div>
+    <div class="ticket-actions">
+      <button type="button" id="edit-btn" class="btn-secondary">Edit Info</button>
+      <button type="button" id="download-btn">Download Ticket</button>
+    </div>
+  </section>
+
+  <script>
+    const $ = id => document.getElementById(id);
+
+    $('avatar').onchange = e => {
+      if (e.target.files[0]) $('preview').src = $('out-avatar').src = URL.createObjectURL(e.target.files[0]);
+    };
+
+    $('name').oninput = e => {
+      e.target.value = e.target.value.replace(/[0-9]/g, '');
+    };
+      
+    $('ticket-form').onsubmit = e => {
+      e.preventDefault();
+      $('out-name-title').textContent = $('out-name').textContent = $('name').value;
+      $('out-email').textContent = $('email').value;
+      $('out-github').lastElementChild.textContent = '@' + $('github').value.replace(/^@/, '');
+      $('out-id').textContent = '#' + String(Math.floor(Math.random() * 90000 + 10000));
+      $('form-view').classList.add('hidden');
+      $('ticket-view').classList.remove('hidden');
+    }
+
+    $('edit-btn').onclick = () => {
+      $('ticket-view').classList.add('hidden');
+      $('form-view').classList.remove('hidden');
+    };
+
+    $('download-btn').onclick = () => {
+      const c = document.createElement('canvas');
+      c.width = 600;
+      c.height = 280;
+      const ctx = c.getContext('2d');
+      const tpl = new Image();
+      tpl.src = './assets/images/pattern-ticket.svg';
+      tpl.onload = () => {
+        ctx.fillStyle = 'hsl(256, 71%, 8%)';
+        ctx.fillRect(0, 0, 600, 280);
+        ctx.drawImage(tpl, 0, 0, 600, 280);
+        ctx.fillStyle = 'hsl(0, 0%, 100%)';
+        ctx.font = 'bold 28px monospace';
+        ctx.fillText('Coding Conf', 32, 62);
+        ctx.fillStyle = 'hsla(250, 25%, 78%, 0.85)';
+        ctx.font = '16px monospace';
+        ctx.fillText('Jan 31, 2025 / Austin, TX', 32, 90);
+        ctx.drawImage($('out-avatar'), 32, 175, 64, 64);
+        ctx.fillStyle = 'hsl(0, 0%, 100%)';
+        ctx.font = 'bold 24px monospace';
+        ctx.fillText($('out-name').textContent, 112, 205);
+        ctx.fillStyle = 'hsla(250, 25%, 78%, 0.85)';
+        ctx.font = '16px monospace';
+        ctx.fillText($('out-github').lastElementChild.textContent, 112, 232);
+        ctx.save();
+        ctx.translate(545, 140);
+        ctx.rotate(Math.PI / 2);
+        ctx.font = '22px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText($('out-id').textContent, 0, 8);
+        ctx.restore();
+        const a = document.createElement('a');
+        a.download = 'coding-conf-ticket.png';
+        a.href = c.toDataURL();
+        a.click();
+      };
+    };
+
+    
+  </script>  
+  
+  <!-- <footer class="attribution">
+    Challenge by <a href="https://www.frontendmentor.io?ref=challenge">Frontend Mentor</a>. 
+    Coded by <a href="#">James Jeffrey</a>.
+  </footer> -->
+</body>
+</html>
