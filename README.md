@@ -28,7 +28,7 @@ A responsive, single-viewport web application that generates personalized confer
 
 ### Live Links
 
-- **Live Demo:** [https://conferenceticket-xi.vercel.app/]
+- **Live Demo:** [https://conferenceticket-peach.vercel.app/]
 - **Source Code:** https://github.com/osithecannon/conference-ticket-generator-main
 
 ## Tech Stack
