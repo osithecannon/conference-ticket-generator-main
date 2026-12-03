@@ -22,7 +22,7 @@ body {
         url("./assets/images/background-desktop.png") center / cover no-repeat fixed,
         var(--bg-dark);
     color: hsl(0, 0%, 100%);
-    height: 100vh;
+    max-height: 100vh;
     overflow: hidden;
     display: flex;
     flex-direction: column;
